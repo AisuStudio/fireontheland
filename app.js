@@ -75,7 +75,7 @@
     if (wasOpen) return;
     var def = document.createElement('p');
     def.className = 'gloss-def';
-    def.textContent = (GLOSSARY[key] && GLOSSARY[key][LANG]) || (GLOSSARY[key] && GLOSSARY[key].de) || '';
+    def.textContent = pick(GLOSSARY[key]);
     card.insertBefore(def, block.nextSibling);
     b.setAttribute('aria-expanded', 'true');
   }
@@ -92,14 +92,8 @@
      UI strings live in T[lang][key]; data-driven content
      (scorecard, measures) carries per-language fields inline.
      German is the source and the no-JS fallback (see index.html).
-     To add French later: add 'fr' to LANGS and fill each block.
+     To add French later: add 'fr' to LANGS in site.js and fill each block.
      --------------------------------------------------------- */
-  var LANGS = [
-    { code: 'de', label: 'DE', name: 'Deutsch' },
-    { code: 'en', label: 'EN', name: 'English' }
-  ];
-  var STORE_KEY = 'fireontheland-lang';
-
   var T = {
     de: {
       'lang.aria': 'Sprache',
@@ -113,23 +107,6 @@
       'loc.font': 'AS Dehcho',
       'locpicker.label': 'Standort',
 
-      'novel.kicker': 'Work in Progress · Graphic Novel',
-      'novel.title': 'Fire on the Land',
-      'novel.sub': 'Der Wissenschaftler Oliver Sonnentag verlor 2022 durch einen Waldbrand seinen Messturm an der Scotty-Creek-Forschungsstation — Kanadas erster indigen geführter Forschungsstation. Die Graphic Novel begleitet den Wiederaufbau vor der Schneeschmelze, mit Dieter Cazon von der Liidlii Kue First Nation als Begleiter und Ko-Autor.',
-      'novel.status': 'Character Studies · 170/180 Skriptseiten (v.2) · 70 Storyboard-Seiten',
-      'novel.teamTitle': 'Team',
-      'novel.team.oliver.role': 'Wissenschaftlicher Berater, Protagonist',
-      'novel.team.dom.role': 'Illustrator',
-      'novel.team.dieter.role': 'Traditioneller Wissenshüter, Liidlii Kue First Nation',
-      'novel.sampleTitle': 'Leseprobe — Kapitel 01',
-      'novel.cta': 'Konzept + Leseprobe lesen (PDF)',
-      'novel.notify': 'Bescheid sagen, wenn es fertig ist',
-      'novel.photosTitle': 'Von der Forschungsreise, 2023',
-      'novel.pressTitle': 'In der Presse',
-      'novel.press.cabin': 'Über den Einstieg ins Wiederaufbau-Team',
-      'novel.press.cbcArticle': 'Das Wer, Wie und Warum des Turm-Wiederaufbaus',
-      'novel.press.cbcRadio': 'Interview zum Comic-Projekt',
-      'novel.press.nasa': 'Erwähnt im ABoVE-Monatsbrief',
 
       'font.kicker': 'Font · früher Testbuild',
       'font.title': 'AS Dehcho',
@@ -331,23 +308,6 @@
       'loc.font': 'AS Dehcho',
       'locpicker.label': 'Location',
 
-      'novel.kicker': 'Work in progress · Graphic novel',
-      'novel.title': 'Fire on the Land',
-      'novel.sub': 'Scientist Oliver Sonnentag lost his research tower to a 2022 wildfire at Scotty Creek — Canada’s first Indigenous-led research station. This graphic novel follows the race to rebuild it before snowmelt, with Dieter Cazon of the Liidlii Kue First Nation as guide and co-author.',
-      'novel.status': 'Character studies · 170/180 script pages (v.2) · 70 storyboard pages',
-      'novel.teamTitle': 'Team',
-      'novel.team.oliver.role': 'Scientific advisor, protagonist',
-      'novel.team.dom.role': 'Artist & illustrator',
-      'novel.team.dieter.role': 'Traditional knowledge holder, Liidlii Kue First Nation',
-      'novel.sampleTitle': 'Reading sample — Chapter 01',
-      'novel.cta': 'Read the concept + sample chapter (PDF)',
-      'novel.notify': 'Get notified when it’s out',
-      'novel.photosTitle': 'From the research trip, 2023',
-      'novel.pressTitle': 'In the press',
-      'novel.press.cabin': 'On joining the team rebuilding the NWT research station',
-      'novel.press.cbcArticle': 'The who, how and why of the tower rebuild',
-      'novel.press.cbcRadio': 'Interview on the comic project',
-      'novel.press.nasa': 'Featured in the ABoVE monthly newsletter',
 
       'font.kicker': 'Font · early test build',
       'font.title': 'AS Dehcho',
@@ -539,72 +499,16 @@
     }
   };
 
-  function supported(code) {
-    for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === code) return true;
-    return false;
-  }
-  function initialLang() {
-    try {
-      var saved = localStorage.getItem(STORE_KEY);
-      if (saved && supported(saved)) return saved;
-    } catch (e) {}
-    var nav = (navigator.language || 'de').toLowerCase().slice(0, 2);
-    return supported(nav) ? nav : 'de';
-  }
+  /* ---------------------------------------------------------
+     Language lives in site.js so that /about/ and /blog/ behave
+     exactly like the app. Here we only hand over this file's
+     dictionary and say what needs re-rendering on a switch.
+     --------------------------------------------------------- */
+  FOTL.addStrings(T);
+  var t = FOTL.t;
+  var pick = FOTL.pick;   // field is a per-language map, e.g. { de: '…', en: '…' }
 
-  var LANG = initialLang();
-  function t(key) {
-    var tbl = T[LANG] || T.de;
-    return (key in tbl) ? tbl[key] : T.de[key];
-  }
-  function pick(field) {
-    // field is a per-language map, e.g. { de: '…', en: '…' }
-    return (field && (field[LANG] != null ? field[LANG] : field.de)) || '';
-  }
-
-  function applyI18n() {
-    slice(document.querySelectorAll('[data-i18n]')).forEach(function (el) {
-      var v = t(el.getAttribute('data-i18n'));
-      if (v != null) el.textContent = v;
-    });
-    slice(document.querySelectorAll('[data-i18n-html]')).forEach(function (el) {
-      var v = t(el.getAttribute('data-i18n-html'));
-      if (v != null) el.innerHTML = v;
-    });
-    slice(document.querySelectorAll('[data-i18n-aria]')).forEach(function (el) {
-      var v = t(el.getAttribute('data-i18n-aria'));
-      if (v != null) el.setAttribute('aria-label', v);
-    });
-  }
-
-  function buildSwitcher() {
-    var box = document.getElementById('langsw');
-    if (!box) return;
-    box.textContent = '';
-    LANGS.forEach(function (l) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'lang-btn';
-      b.setAttribute('data-lang', l.code);
-      b.setAttribute('lang', l.code);
-      b.setAttribute('title', l.name);
-      b.textContent = l.label;
-      b.addEventListener('click', function () { setLang(l.code); });
-      box.appendChild(b);
-    });
-  }
-
-  function setLang(code) {
-    if (!supported(code)) return;
-    LANG = code;
-    try { localStorage.setItem(STORE_KEY, code); } catch (e) {}
-    document.documentElement.lang = code;
-    slice(document.querySelectorAll('#langsw .lang-btn')).forEach(function (b) {
-      var on = b.getAttribute('data-lang') === code;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    applyI18n();
+  FOTL.onLang(function () {
     renderScorecard();
     renderMeasures(curActor);
     renderSpecies();
@@ -612,7 +516,7 @@
     renderSpeciesMap();
     renderScenarios();
     if (appbarSite && curSection !== 'app') appbarSite.textContent = t(LOC_KEY[curSection]);
-  }
+  });
 
   /* ---------------------------------------------------------
      Navigation (bottom tabs)
@@ -649,7 +553,7 @@
   /* ---------------------------------------------------------
      Navigation (main sections: Graphic Novel / Font / Adoption Scenarios)
      --------------------------------------------------------- */
-  var mainnavBtns = slice(document.querySelectorAll('.mainnav-btn'));
+  var mainnavBtns = slice(document.querySelectorAll('.mainnav-btn[data-section]'));
   var mainSections = {
     novel: document.getElementById('view-novel'),
     font: document.getElementById('view-font'),
@@ -1857,7 +1761,7 @@
       for (var j = 0; j < SPECIES.length; j++) if (SPECIES[j].id === st.domId) domSp = SPECIES[j];
       var facts = [
         [t('scenarios.canopy'), Math.round(st.canopy * 100) + ' %'],
-        [t('scenarios.height'), (LANG === 'de' ? st.hgt.toFixed(1).replace('.', ',') : st.hgt.toFixed(1)) + ' m'],
+        [t('scenarios.height'), (FOTL.lang === 'de' ? st.hgt.toFixed(1).replace('.', ',') : st.hgt.toFixed(1)) + ' m'],
         [t('scenarios.density'), st.dens === null ? '—' : Math.round(st.dens / 100) * 100 + ' /ha'],
         [t('scenarios.dominant'), domSp ? pick(domSp.name) : '—']
       ];
@@ -2052,8 +1956,7 @@
   /* ---------------------------------------------------------
      Init
      --------------------------------------------------------- */
-  buildSwitcher();
-  setLang(LANG);          // applies translations + renders scorecard/measures/species
+  FOTL.init();            // switcher + translations + the callback registered above
   renderComposite();
 
   (function initRoute() {

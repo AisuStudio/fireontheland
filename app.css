@@ -181,6 +181,7 @@ main{max-width:var(--maxw);margin:0 auto;padding:var(--sp-3)}
 .kicker{font-family:var(--font-sans);font-size:.68rem;text-transform:uppercase;letter-spacing:.13em;font-weight:700;color:var(--accent)}
 .h-sec{font-size:1.05rem;font-weight:700;margin:var(--sp-4) 0 0}
 .note{font-family:var(--font-sans);font-size:16px;line-height:1.5;color:var(--muted);margin-top:var(--sp-3)}
+.note a{color:var(--accent)}
 
 /* ============================================================
    COMPOSITE
@@ -411,6 +412,8 @@ main{max-width:var(--maxw);margin:0 auto;padding:var(--sp-3)}
 /* ============================================================
    LEGAL PAGE (Impressum & Datenschutz)
    ============================================================ */
+.brand-link{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:inherit}
+
 .legal-back{font-family:var(--font-sans);font-size:.78rem;color:var(--muted);text-decoration:none;white-space:nowrap}
 .legal-back:hover{color:var(--accent)}
 .legal{padding-bottom:var(--sp-5)}
@@ -422,9 +425,28 @@ main{max-width:var(--maxw);margin:0 auto;padding:var(--sp-3)}
 .legal-rule{border:0;border-top:1px solid var(--line);margin:var(--sp-5) 0 var(--sp-4)}
 
 /* ============================================================
+   NEWSLETTER (Brevo, erst auf Klick geladen — s. site.js)
+   --nl-h ist die Höhe des Formulars; Brevo skaliert sein iframe
+   nicht selbst, also ist das die eine Zahl zum Nachjustieren.
+   ============================================================ */
+:root{--nl-h:700px}                 /* schmal: Brevo bricht um und wird hoch */
+@media (min-width:600px){:root{--nl-h:470px}}   /* ab hier steht das iframe auf seinen 540px */
+.newsletter{
+  max-width:var(--maxw);margin:var(--sp-5) auto 0;padding:var(--sp-4) var(--sp-3) var(--sp-3);
+  border-top:1px solid var(--line);text-align:center;
+}
+.nl-title{font-family:var(--font-sans);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.13em;font-weight:700;color:var(--accent);margin:0}
+.nl-sub{font-size:1.0625rem;line-height:1.5;margin:.5rem auto 0;max-width:38ch}
+.newsletter .nl-btn{margin-top:var(--sp-3)}
+.nl-note{font-size:.78rem;max-width:46ch;margin-left:auto;margin-right:auto}
+.nl-frame{display:block;width:100%;max-width:540px;height:var(--nl-h);
+  margin:var(--sp-3) auto 0;border:0;color-scheme:light}
+
+/* ============================================================
    FOOTER
    ============================================================ */
-.site-foot{max-width:var(--maxw);margin:var(--sp-5) auto 0;padding:var(--sp-3);
+.site-foot{max-width:var(--maxw);margin:var(--sp-4) auto 0;padding:var(--sp-3);
   border-top:1px solid var(--line);font-family:var(--font-sans);font-size:.74rem;color:var(--muted);
   display:flex;gap:var(--sp-3);flex-wrap:wrap;justify-content:space-between}
 .site-foot a{color:var(--muted)}
@@ -434,14 +456,17 @@ main{max-width:var(--maxw);margin:0 auto;padding:var(--sp-3)}
    MAIN NAV (Graphic Novel / Font / Adoption Scenarios)
    ============================================================ */
 .mainnav{
-  display:flex;height:52px;
+  /* five items no longer fit on one phone line — wrap rather than hide the
+     tail behind a sideways scroll the user has to discover */
+  display:flex;flex-wrap:wrap;justify-content:center;min-height:52px;
   background:color-mix(in srgb,var(--bg) 90%, transparent);backdrop-filter:blur(8px);
   border-bottom:1px solid var(--line);
 }
 .mainnav-btn{
-  flex:1;min-width:0;display:flex;align-items:center;justify-content:center;
+  flex:0 0 auto;white-space:nowrap;text-decoration:none;
+  display:flex;align-items:center;justify-content:center;
   background:none;border:0;color:var(--muted);font-family:var(--font-sans);
-  font-size:.82rem;font-weight:700;letter-spacing:.01em;cursor:pointer;min-height:44px;padding:.3rem .4rem;
+  font-size:.82rem;font-weight:700;letter-spacing:.01em;cursor:pointer;min-height:44px;padding:.3rem .7rem;
   box-shadow:inset 0 -2px 0 transparent;
 }
 .mainnav-btn.is-active{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
@@ -462,7 +487,7 @@ main{max-width:var(--maxw);margin:0 auto;padding:var(--sp-3)}
 .novel-hero{margin:var(--sp-2) 0 0;border-radius:var(--r-m);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow)}
 .novel-hero img{width:100%;height:auto;display:block;background:var(--surface-2)}
 .novel-status{font-family:var(--font-sans);font-size:.78rem;color:var(--muted);margin:var(--sp-2) 0 0}
-.novel-team{list-style:none;margin:var(--sp-2) 0 0;padding:0;display:grid;gap:var(--sp-2);grid-template-columns:repeat(3,1fr)}
+.novel-team{list-style:none;margin:var(--sp-2) 0 0;padding:0;display:grid;gap:var(--sp-2);grid-template-columns:repeat(2,1fr)}
 .novel-team li{text-align:center}
 .novel-team img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-s);border:1px solid var(--line);display:block;background:var(--surface-2)}
 .novel-team .n{font-family:var(--font-sans);font-weight:700;font-size:.76rem;margin-top:.4rem;line-height:1.25}
@@ -480,6 +505,94 @@ main{max-width:var(--maxw);margin:0 auto;padding:var(--sp-3)}
   margin:var(--sp-3) .5rem 0 0}
 .novel-cta:hover{filter:brightness(.95)}
 .novel-cta.ghost{color:var(--ink);background:var(--surface);border:1px solid var(--line)}
+
+/* ============================================================
+   BLOG (index cards + article pages) and ABOUT
+   Cards follow the .spcard idiom: fixed square thumbnail, text
+   beside it. Article bodies stay inside --maxw like everything else.
+   ============================================================ */
+.postlist{display:grid;gap:var(--sp-2);margin:var(--sp-2) 0 0}
+.postcard{
+  display:grid;grid-template-columns:104px 1fr;gap:var(--sp-2);align-items:start;
+  padding:var(--sp-2);border:1px solid var(--line);border-radius:var(--r-m);
+  background:var(--surface);text-decoration:none;color:inherit;
+}
+.postcard:hover{border-color:var(--accent)}
+.postcard-fig{display:block;border-radius:var(--r-s);overflow:hidden;background:var(--surface-2)}
+.postcard-fig img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.postcard-body{display:block;min-width:0}
+.postcard-meta{display:flex;flex-wrap:wrap;gap:.15rem .5rem;align-items:baseline}
+.postcard-kicker{font-family:var(--font-sans);font-size:.62rem;text-transform:uppercase;
+  letter-spacing:.12em;font-weight:700;color:var(--accent)}
+.postcard-date{font-family:var(--font-sans);font-size:.68rem;color:var(--muted)}
+.postcard-title{display:block;font-weight:700;font-size:1rem;line-height:1.25;margin:.2rem 0 .2rem}
+.postcard-excerpt{display:block;font-size:.86rem;line-height:1.45;color:var(--muted)}
+
+.post{padding-bottom:var(--sp-5);animation:fade .35s ease}
+@media (prefers-reduced-motion:reduce){.post{animation:none}}
+.post-back{display:block;font-family:var(--font-sans);font-size:.74rem;
+  color:var(--muted);text-decoration:none;margin-bottom:var(--sp-3)}
+.post-back:hover{color:var(--accent)}
+.post-meta{font-family:var(--font-sans);font-size:.72rem;color:var(--muted);margin:.3rem 0 0}
+.post p{font-size:1.0625rem;line-height:1.6;margin:0 0 var(--sp-3)}
+.post a{color:var(--accent)}
+.post ul{margin:0 0 var(--sp-3);padding-left:1.1rem}
+.post li{font-size:1.0625rem;line-height:1.5;margin-bottom:.25rem}
+.post-lede{font-size:1.15rem;line-height:1.5;color:var(--ink)}
+.post-rule{border:0;border-top:1px solid var(--line);margin:var(--sp-4) 0}
+
+.post figure{margin:var(--sp-3) 0}
+.post figure img{width:100%;height:auto;display:block;border-radius:var(--r-m);
+  border:1px solid var(--line);background:var(--surface-2)}
+.post-video{width:100%;height:auto;display:block;border-radius:var(--r-m);
+  border:1px solid var(--line);background:#000}
+.post figcaption{font-family:var(--font-sans);font-size:.72rem;line-height:1.4;
+  color:var(--muted);margin-top:.4rem}
+
+/* image grids inside an article: two up, or a dense sketchbook wall */
+.post-duo{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin:var(--sp-3) 0}
+.post-duo img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;
+  border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface-2)}
+/* .fit for artwork that must not be cropped — posters, flyers, specimens.
+   Hochformat, weil Plakate hochformatig sind: sonst bleiben links und
+   rechts breite leere Streifen stehen. */
+.post-duo.fit img{object-fit:contain;aspect-ratio:3/4;background:var(--surface-2)}
+.post-wall{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:var(--sp-3) 0}
+.post-wall img{width:100%;aspect-ratio:1;object-fit:cover;display:block;
+  border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface-2)}
+
+/* the exhibition fact box */
+.factbox{border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);
+  padding:var(--sp-3);margin:var(--sp-3) 0}
+.factbox h3{font-family:var(--font-sans);font-size:.9rem;font-weight:700;margin:0 0 .4rem}
+.factbox dl + p{margin-top:.6rem}
+
+/* zwei Orte in einem Kasten: schmal untereinander, ab 720px nebeneinander */
+.venues{display:grid;gap:var(--sp-3)}
+.venue + .venue{padding-top:var(--sp-3);border-top:1px solid var(--line)}
+.venue h3{margin-top:0}
+.venue > p:last-child{margin-bottom:0}
+.ev-t{font-family:var(--font-sans);font-weight:700;font-size:.86rem;margin:var(--sp-2) 0 0}
+.ev-t:first-of-type{margin-top:.2rem}
+.ev-d{font-family:var(--font-sans);font-size:.86rem;color:var(--muted);margin:.1rem 0 0}
+.ev-where{font-family:var(--font-sans);font-size:.82rem;color:var(--muted);
+  margin:var(--sp-2) 0 0;padding-top:.5rem;border-top:1px solid var(--line)}
+.venue dl{margin-top:.5rem}
+.factbox p{font-size:.94rem;line-height:1.5;margin:0 0 .6rem}
+.factbox p:last-child{margin-bottom:0}
+.factbox dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;
+  font-family:var(--font-sans);font-size:.82rem}
+.factbox dt{color:var(--muted);white-space:nowrap}
+.factbox dd{margin:0}
+
+/* reading list on /about/ */
+.readlist{margin:var(--sp-2) 0 0}
+.readlist h3{font-family:var(--font-sans);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.12em;font-weight:700;color:var(--accent);margin:var(--sp-3) 0 .4rem}
+.readlist ul{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.readlist li{font-size:.92rem;line-height:1.4}
+.readlist .by{color:var(--muted)}
+.readlist a{color:var(--accent)}
 
 /* ============================================================
    FONT
@@ -539,7 +652,7 @@ main{max-width:var(--maxw);margin:0 auto;padding:var(--sp-3)}
   .appbar{display:contents}
   .brand{order:1;flex:0 0 auto}
   .mainnav{
-    order:2;flex:1;height:auto;min-width:0;
+    order:2;flex:1;min-height:0;min-width:0;
     background:none;backdrop-filter:none;border-bottom:0;
     justify-content:center;gap:var(--sp-2);
   }
@@ -562,4 +675,12 @@ main{max-width:var(--maxw);margin:0 auto;padding:var(--sp-3)}
   }
   .tab{min-height:36px;padding:.3rem .5rem}
   .tab-lbl{font-size:.82rem}
+
+  .venues{grid-template-columns:1fr 1fr;gap:var(--sp-4)}
+  .venue + .venue{padding-top:0;border-top:0;padding-left:var(--sp-4);border-left:1px solid var(--line)}
+
+  .novel-team{grid-template-columns:repeat(4,1fr)}
+  .postcard{grid-template-columns:170px 1fr;gap:var(--sp-3)}
+  .postcard-title{font-size:1.15rem}
+  .post-wall{grid-template-columns:repeat(4,1fr)}
 }
