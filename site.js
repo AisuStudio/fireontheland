@@ -314,7 +314,7 @@ window.FOTL = (function () {
     { key: 'section.novel', href: '/graphic-novel', id: 'novel' },
     { key: 'section.blog', href: '/blog/', id: 'blog' },
     { key: 'section.font', href: '/font', id: 'font' },
-    // { key: 'section.app', href: '/adoption-scenarios', id: 'app' },  // vorerst versteckt, s. index.html
+    { key: 'section.app', href: '/adoption-scenarios', id: 'app' },
     { key: 'section.about', href: '/about/', id: 'about' }
   ];
 
