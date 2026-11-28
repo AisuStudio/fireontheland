@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Baut die Daten für den Prototyp /language-map/ (Wortkarte Fort Simpson).
+Baut die Daten für den Prototyp /game/ (Wortkarte Łı́ı́dlı̨ı̨ Kų́ę́).
 
 1. Kartendaten: Gewässer und Straßen rund um Fort Simpson aus OpenStreetMap
-   (ODbL), projiziert auf Meter, vereinfacht, als language-map/map-data.js.
+   (ODbL), projiziert auf Meter, vereinfacht, als game/map-data.js.
 2. Schrift: Teilmenge von AS Dehcho (lateinisch + Dene-Zeichen, mit ccmp)
-   als language-map/as-dehcho-<schnitt>.woff.
+   als game/as-dehcho-<schnitt>.woff.
 
     python3 scripts/build-language-map.py --osm osm.json --font-dir <ordner mit bold.otf, condensed.otf>
 
@@ -20,7 +20,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "language-map")
+OUT = os.path.join(ROOT, "game")
 
 # Ausschnitt: Insel Fort Simpson, Zusammenfluss Liard / Mackenzie
 BBOX = (61.815, -121.470, 61.905, -121.225)  # S, W, N, E

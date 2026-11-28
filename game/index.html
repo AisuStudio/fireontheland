@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Word Map · Prototype</title>
+<meta name="description" content="Prototype: walk Łı́ı́dlı̨ı̨ Kų́ę́ where the rivers meet, collect words and write them yourself. Placeholders only.">
+<style>
+@font-face{font-family:"AS Dehcho";src:url("as-dehcho-bold.woff?v=3") format("woff");font-weight:700;font-display:block}
+@font-face{font-family:"AS Dehcho";src:url("as-dehcho-condensed.woff?v=3") format("woff");font-weight:400;font-display:block}
+@font-face{font-family:"Public Sans";src:url("../fonts/PublicSans/PublicSans-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Public Sans";src:url("../fonts/PublicSans/PublicSans-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{
+  --paper:#f6efe0; --paper-2:#fbf7ee; --ink:#2b2622; --muted:#6d6257;
+  --ocher:#b0703a; --petrol:#2f6f6a; --green:#4f7a5c; --yellow:#f2d43a; --red:#b5432f;
+  --hand:"AS Dehcho","Noteworthy","Bradley Hand",cursive;
+  --sans:"Public Sans",ui-sans-serif,system-ui,sans-serif;
+  --shadow:3px 4px 0 rgba(43,38,34,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--sans);overflow:hidden;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl.dragging{cursor:grabbing}
+#grain{position:fixed;inset:0;pointer-events:none;z-index:1;mix-blend-mode:multiply;opacity:.55}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(120,90,50,.22) 100%)}
+button{font:inherit;color:inherit}
+.hand{font-family:var(--hand)}
+.slip{background:var(--paper-2);border:1.5px solid var(--ink);border-radius:3px 6px 4px 7px/6px 3px 7px 4px;box-shadow:var(--shadow);position:relative}
+.slip::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(120% 80% at 10% 0%,rgba(176,112,58,.08),transparent 60%),radial-gradient(90% 70% at 100% 100%,rgba(47,111,106,.06),transparent 60%)}
+
+#cartouche{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));padding:9px 13px;max-width:min(320px,calc(100vw - 24px));z-index:5}
+#cartouche h1{font-family:var(--hand);font-weight:700;font-size:24px;line-height:1;margin:0}
+#cartouche .tag{display:inline-block;background:var(--yellow);padding:1px 6px;font-family:var(--hand);font-size:12.5px;transform:rotate(-1.5deg);margin-top:6px}
+#tools{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--ink);background:var(--paper);padding:5px 10px;border-radius:4px 7px 5px 6px;font-family:var(--hand);font-weight:700;font-size:15px;cursor:pointer;box-shadow:2px 2px 0 rgba(43,38,34,.2)}
+.btn:hover{background:#fff6d0}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(43,38,34,.2)}
+.btn.primary{background:var(--yellow)}
+.btn.ghost{border-style:dashed;box-shadow:none}
+.btn .n{display:inline-block;min-width:1.3em;text-align:center;background:var(--ink);color:var(--paper);border-radius:9px;font-size:12px;padding:0 4px;margin-left:4px;font-family:var(--sans)}
+
+#banner{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-.8deg);z-index:6;padding:8px 18px 9px;text-align:center;display:none;pointer-events:none;max-width:calc(100vw - 30px)}
+#banner.show{display:block;animation:drop .35s ease-out}
+@keyframes drop{from{opacity:0;transform:translateX(-50%) translateY(-14px) rotate(-.8deg)}}
+#banner .b1{font-family:var(--hand);font-weight:700;font-size:26px;line-height:1.05}
+#banner .b2{font-size:12px;color:var(--muted);margin-top:2px}
+
+#quests{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));padding:8px 12px;width:230px;transform:rotate(1deg);z-index:4;display:none;font-size:12.5px}
+#quests b{font-family:var(--hand);font-size:16px;display:block;margin-bottom:2px}
+#quests .q{margin-top:5px;line-height:1.3}
+#quests .q.done{color:var(--muted);text-decoration:line-through}
+#quests .dots{font-family:var(--hand);color:var(--ocher);letter-spacing:3px}
+
+#prompt{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:none}
+
+#mini{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:4;padding:5px;cursor:pointer}
+#mini canvas{display:block;width:180px;height:140px;border-radius:2px}
+#mini.big{left:50%;bottom:50%;transform:translate(-50%,50%);z-index:15}
+#mini.big canvas{width:min(86vw,900px);height:min(70vh,700px)}
+#mini .lbl{position:absolute;left:10px;top:7px;font-family:var(--hand);font-weight:700;font-size:13px;background:rgba(251,247,238,.85);padding:0 4px}
+
+#help{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:4;font-size:11.5px;padding:7px 10px;max-width:250px;line-height:1.45;color:var(--muted)}
+#help kbd{font-family:var(--sans);border:1px solid #bbb;border-bottom-width:2px;border-radius:3px;padding:0 4px;background:#fff;font-size:10.5px;color:var(--ink)}
+#stick{position:fixed;left:24px;bottom:150px;width:110px;height:110px;border-radius:50%;border:1.5px dashed rgba(43,38,34,.45);z-index:4;display:none;pointer-events:none}
+#stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(242,212,58,.85);border:1.5px solid var(--ink)}
+
+#card{position:fixed;right:max(14px,env(safe-area-inset-right));top:50%;transform:translateY(-50%) rotate(.4deg);width:min(390px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;padding:16px 18px;z-index:10;display:none;-webkit-user-select:text;user-select:text}
+#card.open{display:block;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-48%) rotate(.4deg)}}
+#card .close{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;cursor:pointer;line-height:1;padding:4px 6px}
+#card .place{font-family:var(--hand);font-weight:700;font-size:24px;margin:0 28px 2px 0;line-height:1.05}
+#card .kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#card .say{font-size:15px;line-height:1.45;margin:10px 0}
+.wordbox{margin:12px 0 8px;padding:10px 12px;border:1.5px dashed var(--ocher);border-radius:4px;background:rgba(242,212,58,.16)}
+.wordbox .w{font-family:var(--hand);font-weight:700;font-size:30px;line-height:1.1}
+.wordbox .w.placeholder{color:var(--ocher);font-size:22px}
+.wordbox .meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+.listen{display:flex;align-items:center;gap:10px;margin:10px 0}
+.listen .play{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);background:var(--yellow);cursor:pointer;font-size:18px;box-shadow:2px 2px 0 rgba(43,38,34,.2);flex:none}
+.listen .play.on{animation:pulse .9s ease-in-out 2}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.listen small{font-size:12px;color:var(--muted);line-height:1.3}
+.focus{border-top:1.5px solid rgba(43,38,34,.15);margin-top:12px;padding-top:10px}
+.focus .glyph{font-family:var(--hand);font-weight:700;font-size:44px;line-height:1;float:left;margin:0 12px 2px 0;background:var(--yellow);padding:4px 10px 6px;transform:rotate(-2deg)}
+.focus p{margin:0;font-size:13.5px;line-height:1.4}
+.draft{display:inline-block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin-top:5px}
+.write{clear:both;margin-top:12px}
+.write label{font-size:13px;font-weight:700;display:block;margin-bottom:5px}
+.slate{min-height:58px;border:1.5px solid var(--ink);border-radius:3px;background:#fffdf7;padding:6px 10px;font-family:var(--hand);font-weight:700;font-size:38px;line-height:1.2;display:flex;align-items:center;cursor:text;outline:none;word-break:break-all}
+.slate:focus{box-shadow:0 0 0 3px rgba(242,212,58,.6)}
+.slate .caret{display:inline-block;width:2px;height:.9em;background:var(--ink);margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.slate .ph{font-family:var(--sans);font-weight:400;font-size:13px;color:var(--muted)}
+.feedback{min-height:22px;font-size:14px;margin:7px 0 0;line-height:1.35}
+.feedback.ok{color:var(--green);font-weight:700}
+.feedback.try{color:var(--red)}
+.kbd{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.kbd button{min-height:46px;border:1.5px solid var(--ink);border-radius:4px 6px 4px 5px;background:var(--paper);cursor:pointer;font-family:var(--hand);font-weight:700;font-size:24px;box-shadow:2px 2px 0 rgba(43,38,34,.18);padding:0;touch-action:manipulation}
+.kbd button:active{transform:translate(1px,1px);box-shadow:none}
+.kbd button.mod{background:#e9f1ee}
+.kbd button small{display:block;font-family:var(--sans);font-weight:400;font-size:9.5px;line-height:1;margin-top:-2px}
+.kbd button.wide{grid-column:span 2}
+.kbd button.go{background:var(--yellow)}
+.hint{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4}
+.hint kbd{font-family:var(--sans);border:1px solid #bbb;border-bottom-width:2px;border-radius:3px;padding:0 4px;background:#fff;font-size:10.5px}
+
+.sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(43,38,34,.28);align-items:center;justify-content:center;padding:14px}
+.sheet.open{display:flex}
+.sheet .slip{width:min(780px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:18px 20px;-webkit-user-select:text;user-select:text}
+.sheet h2{font-family:var(--hand);font-weight:700;font-size:28px;margin:0 0 4px}
+.sheet h3{font-family:var(--hand);font-weight:700;font-size:20px;margin:16px 0 6px}
+.sheet .sub{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.4}
+.sheet .close{position:absolute;right:10px;top:8px;border:0;background:none;font-size:24px;cursor:pointer}
+.journal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.entry{border:1.5px solid rgba(43,38,34,.5);border-radius:3px;padding:10px;background:#fffdf7;min-height:120px}
+.entry.empty{border-style:dashed;color:var(--muted);background:transparent}
+.entry .num{font-family:var(--hand);font-size:13px;color:var(--ocher)}
+.entry .t{font-family:var(--hand);font-weight:700;font-size:18px;line-height:1.1}
+.entry .written{font-family:var(--hand);font-weight:700;font-size:34px;margin-top:6px;display:inline-block;background:rgba(242,212,58,.55);padding:0 6px;transform:rotate(-2deg)}
+.entry .ph{font-size:11.5px;color:var(--muted);margin-top:6px}
+table.cur{width:100%;border-collapse:collapse;font-size:13px}
+table.cur th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px;border-bottom:1.5px solid var(--ink)}
+table.cur td{padding:6px;border-bottom:1px solid rgba(43,38,34,.15);vertical-align:top}
+table.cur input[type=text]{width:100%;min-width:90px;border:1px solid rgba(43,38,34,.3);background:#fffdf7;padding:5px 6px;border-radius:3px;font:inherit}
+table.cur input.dz{font-family:var(--hand);font-weight:700;font-size:17px}
+.cur-wrap{overflow-x:auto}
+.setting{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0 6px;font-size:13px}
+.setting label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.setting .g{font-family:var(--hand);font-weight:700;font-size:22px}
+.note{font-size:12.5px;line-height:1.5;background:rgba(242,212,58,.25);padding:8px 10px;border-left:3px solid var(--yellow);margin:10px 0}
+.about p,.about li{font-size:14px;line-height:1.5}
+.about ul{padding-left:18px}
+.model{font-size:12.5px;line-height:1.5;border:1px dashed rgba(43,38,34,.4);padding:8px 10px;border-radius:3px;background:#fffdf7}
+.model code{font-size:11.5px}
+
+#toast{position:fixed;left:50%;bottom:max(80px,env(safe-area-inset-bottom));transform:translateX(-50%) rotate(-1deg);padding:8px 16px;z-index:30;font-family:var(--hand);font-weight:700;font-size:18px;display:none;max-width:calc(100vw - 30px);text-align:center}
+#toast.show{display:block;animation:pop2 .2s ease-out}
+@keyframes pop2{from{opacity:0;transform:translateX(-50%) translateY(10px) rotate(-1deg)}}
+#credit{position:fixed;left:200px;bottom:6px;font-size:10px;color:var(--muted);z-index:3}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:50;background:var(--paper);font-family:var(--hand);font-weight:700;font-size:26px}
+#nogl{display:none;position:fixed;inset:0;z-index:60;background:var(--paper);padding:30px;font-size:15px;line-height:1.5}
+
+@media (max-width:760px){
+  #card{top:auto;bottom:0;right:0;left:0;width:auto;transform:none;max-height:74vh;border-radius:10px 12px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  #card.open{animation:up .2s ease-out}
+  @keyframes up{from{transform:translateY(30px);opacity:0}}
+  #cartouche h1{font-size:19px}
+  #quests{width:170px;top:auto;bottom:max(12px,env(safe-area-inset-bottom));font-size:11.5px}
+  #mini canvas{width:120px;height:94px}
+  #credit{left:auto;right:8px;bottom:auto;top:4px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  #card{top:8px;bottom:8px;transform:none;max-height:none}
+  .kbd button{min-height:38px;font-size:20px}
+  #help{display:none}
+  #cartouche{padding:6px 9px} #cartouche h1{font-size:17px} #cartouche .tag{display:none}
+  #tools{margin-top:5px} #tools .btn{font-size:12.5px;padding:3px 7px}
+  #mini canvas{width:120px;height:84px}
+  #quests{width:170px;font-size:11px;padding:6px 9px} #quests b{font-size:13px}
+  #banner .b1{font-size:20px}
+}
+@media (pointer:coarse){ #help{display:none} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="gl" aria-label="A walkable, hand-painted Łı́ı́dlı̨ı̨ Kų́ę́ where the rivers meet"></canvas>
+<div id="grain"></div><div id="vignette"></div>
+<div id="loading">Painting the land …</div>
+<div id="nogl"><b>This prototype needs WebGL.</b><br>Please open it in a current browser (Chrome, Safari, Firefox, Edge).</div>
+
+<header id="cartouche" class="slip">
+  <h1>Word Map · Łı́ı́dlı̨ı̨ Kų́ę́</h1>
+  <span class="tag">Prototype · placeholders only</span>
+  <div id="tools">
+    <button class="btn" id="bJournal">Journal<span class="n" id="nJournal">0</span></button>
+    <button class="btn" id="bMap">Map</button>
+    <button class="btn" id="bCurator">Curator</button>
+    <button class="btn ghost" id="bAbout">About</button>
+  </div>
+</header>
+
+<div id="banner" class="slip" aria-live="polite"><div class="b1"></div><div class="b2"></div></div>
+<aside id="quests" class="slip" aria-live="polite"></aside>
+<button id="prompt" class="btn primary"></button>
+<div id="mini" class="slip" title="Map"><span class="lbl">Map</span><canvas></canvas></div>
+<div id="help" class="slip"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows walk · <kbd>Shift</kbd> faster · drag to look · click the ground to walk there · <kbd>E</kbd> talk / write · <kbd>M</kbd> map. On the water you paddle.</div>
+<div id="stick"><i></i></div>
+<section id="card" class="slip" role="dialog" aria-modal="false" aria-labelledby="cPlace"></section>
+
+<div class="sheet" id="sJournal" role="dialog" aria-modal="true" aria-labelledby="hJournal">
+  <div class="slip"><button class="close" data-close aria-label="Close">×</button>
+    <h2 id="hJournal">My journal</h2>
+    <p class="sub">Every word you find and write lands here. Later this is where the words, the voices and your own writing live together.</p>
+    <div class="journal" id="journalGrid"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sCurator" role="dialog" aria-modal="true" aria-labelledby="hCurator">
+  <div class="slip"><button class="close" data-close aria-label="Close">×</button>
+    <h2 id="hCurator">Curator view</h2>
+    <p class="sub">This is where the community decides. Each place gets a word, a recording, the person who speaks it, their dialect, and a clear yes or no. Nothing appears in the game without approval.</p>
+    <div class="note">In this prototype everything stays on this device. Nothing is uploaded. The game shows placeholders until a word is entered here <b>and</b> marked approved.</div>
+    <div class="cur-wrap"><table class="cur" id="curTable"></table></div>
+    <div class="setting">
+      <span>Glottal stop on the keyboard:</span>
+      <label><input type="radio" name="glottal" value="ɂ"> <span class="g">ɂ</span> <small>U+0242</small></label>
+      <label><input type="radio" name="glottal" value="ʔ"> <span class="g">ʔ</span> <small>U+0294</small></label>
+    </div>
+    <h3>How the content is built</h3>
+    <div class="model">
+      <b>Places</b> hold a word: the word, a recording, the speaker (with consent), dialect, approval, notes. Each has tags (water, land, camp) that requests can count.<br>
+      <b>Place names</b> on the land are Indigenous names only, each with a source and a “verified” flag.<br>
+      <b>People</b> give requests. Their name, voice and words come from the community.<br>
+      <b>Requests</b> are small: collect words with a tag, or visit one place and write its word.<br>
+      <b>Seasons</b> (later) switch the land and the requests: ice fishing, trapping, berries, boat travel.<br>
+      <small>Technically everything lives in <code>content.js</code>, separate from the world code, so the content can be reworked without touching the engine.</small>
+    </div>
+    <div class="setting">
+      <button class="btn" id="bExport">Export as file</button>
+      <button class="btn ghost" id="bReset">Reset my progress</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sAbout" role="dialog" aria-modal="true" aria-labelledby="hAbout">
+  <div class="slip about"><button class="close" data-close aria-label="Close">×</button>
+    <h2 id="hAbout">About this prototype</h2>
+    <p class="sub">A sketch to talk about, not a finished product.</p>
+    <p>The idea: words live in places. You walk the land and paddle the rivers, find a word, hear it spoken by an Elder, and then write it yourself in Dene Zhatıé. Hearing comes first, writing follows.</p>
+    <ul>
+      <li><b>No Dene words are in this prototype</b> apart from the names Dehcho and Łı́ı́dlı̨ı̨ Kų́ę́. Every word, recording and other name is a visible placeholder until the community gives it.</li>
+      <li><b>The community leads.</b> Which words, whose voices, which places, which dialect, and who gets the game: that is decided by the community (OCAP®).</li>
+      <li><b>Recordings belong to the speakers</b>, with consent, a clear place where they are kept, and the right to have them removed.</li>
+      <li><b>Writing practice</b> uses the letters that make Dene Zhatıé its own: nasal vowels, high tone, ł, the glottal stop, dotless ı.</li>
+    </ul>
+    <p style="font-size:12.5px;color:var(--muted)">Land painted in code after drawings by Dominik Heilig. Map data © OpenStreetMap contributors (ODbL). Typeface: AS Dehcho (test build). 3D: three.js (MIT). Prototype, November 2026.</p>
+  </div>
+</div>
+
+<div id="toast" class="slip" role="status"></div>
+<div id="credit">© OpenStreetMap contributors</div>
+
+<script src="map-data.js"></script>
+<script src="content.js"></script>
+<script type="module" src="world.js"></script>
+</body>
+</html>

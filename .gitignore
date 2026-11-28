@@ -6,5 +6,13 @@ exports/
 _inbox/
 .DS_Store
 
-# Spiel-Referenzen (privat, nicht veröffentlichen)
-game/
+# game/: nur der Prototyp ist öffentlich, alles andere dort (Scans, PDFs,
+# Referenzen) bleibt privat. Neue Dateien in game/ sind automatisch ignoriert.
+game/*
+!game/index.html
+!game/world.js
+!game/content.js
+!game/map-data.js
+!game/as-dehcho-bold.woff
+!game/as-dehcho-condensed.woff
+!game/vendor/
