@@ -5,3 +5,6 @@ exports/
 # Originalmaterial, das noch aufbereitet wird — nur assets/img/ wird eingecheckt
 _inbox/
 .DS_Store
+
+# Spiel-Referenzen (privat, nicht veröffentlichen)
+game/
