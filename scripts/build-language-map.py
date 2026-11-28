@@ -151,6 +151,87 @@ def build_map(osm):
             "attribution": "Map data © OpenStreetMap contributors, ODbL"}
 
 
+def fix_dotless_i_acute(f):
+    """Testbuild-Fehler: In ı́ (uni0131_0301) klebt der Akut flach auf dem Stamm, in ı̨́
+    (uni0131_0328_0301) fehlt er ganz. Für den Prototyp werden beide aus intakten Glyphen
+    zusammengesetzt: ı́ = í (uni00ED, hat keinen Punkt), ı̨́ = ı̨ + Akut aus í.
+    Der Original-Font in Fontane bleibt unverändert."""
+    from fontTools.pens.recordingPen import RecordingPen
+    from fontTools.pens.t2CharStringPen import T2CharStringPen
+    from fontTools.pens.boundsPen import BoundsPen
+    gs = f.getGlyphSet()
+    cff = f["CFF "].cff
+    top = cff.topDictIndex[0]
+    cs = top.CharStrings
+
+    def contours(gname):
+        rec = RecordingPen()
+        gs[gname].draw(rec)
+        out, cur = [], []
+        for op in rec.value:
+            cur.append(op)
+            if op[0] in ("closePath", "endPath"):
+                out.append(cur)
+                cur = []
+        return out
+
+    def ymin(contour):
+        ys = [pt[1] for op, args in contour for pt in args]
+        return min(ys) if ys else 0
+
+    def write(gname, parts, width):
+        pen = T2CharStringPen(width, gs)
+        for c in parts:
+            for op, args in c:
+                getattr(pen, op)(*args)
+        c = pen.getCharString(private=top.Private, globalSubrs=cff.GlobalSubrs)
+        cs[gname] = c
+        f["hmtx"][gname] = (width, f["hmtx"][gname][1])
+
+    if "uni00ED" not in gs:
+        return
+    i_acute = contours("uni00ED")
+    accent = [c for c in i_acute if ymin(c) > 450]  # Akut-Kontur liegt ab etwa 580
+    w_iacute = f["hmtx"]["uni00ED"][0]
+    if "uni0131_0301" in gs:
+        write("uni0131_0301", i_acute, w_iacute)
+    if "uni0131_0328" in gs and "uni0131_0328_0301" in gs and accent:
+        # Akut über den Stamm von ı̨ schieben
+        b1, b2 = BoundsPen(gs), BoundsPen(gs)
+        gs["uni0131_0328"].draw(b1)
+        gs["uni0131"].draw(b2)
+        dx = 0
+        if b1.bounds and b2.bounds:
+            dx = (b1.bounds[0] + b1.bounds[2]) / 2 - (b2.bounds[0] + b2.bounds[2]) / 2
+        shifted = [[(op, tuple((x + dx, y) for x, y in args)) for op, args in c] for c in accent]
+        write("uni0131_0328_0301", contours("uni0131_0328") + shifted, f["hmtx"]["uni0131_0328"][0])
+
+
+def fix_ccmp(f):
+    """Testbuild-Fehler in ccmp: Bei ı greift „ı + Ogonek“ vor „ı + Ogonek + Akut“, der Akut
+    bleibt dann als loses Zeichen stehen. Längere Ligaturen nach vorn sortieren und die
+    fehlenden Regeln für į́ ergänzen (die Glyphe uni012F_0301 ist gezeichnet, aber unerreichbar)."""
+    from fontTools.ttLib.tables import otTables
+    order = set(f.getGlyphOrder())
+    for lookup in f["GSUB"].table.LookupList.Lookup:
+        for st in lookup.SubTable:
+            t = getattr(st, "ExtSubTable", st)
+            if not hasattr(t, "ligatures"):
+                continue
+            for first, ligs in t.ligatures.items():
+                ligs.sort(key=lambda l: -len(l.Component))
+            if "uni012F_0301" in order and "i" in t.ligatures and any(
+                    l.LigGlyph == "uni012F" for l in t.ligatures["i"]):
+                def lig(comps, out):
+                    L = otTables.Ligature()
+                    L.Component, L.LigGlyph, L.CompCount = comps, out, len(comps) + 1
+                    return L
+                t.ligatures["i"].insert(0, lig(["uni0328", "uni0301"], "uni012F_0301"))
+                t.ligatures.setdefault("uni012F", []).insert(0, lig(["uni0301"], "uni012F_0301"))
+                if "uni0131_0328_0301" in order:
+                    t.ligatures.setdefault("uni0131_0328", []).insert(0, lig(["uni0301"], "uni0131_0328_0301"))
+
+
 def build_fonts(font_dir):
     from fontTools import subset
     from fontTools.ttLib import TTFont
@@ -163,6 +244,8 @@ def build_fonts(font_dir):
     for name in ("bold", "condensed"):
         src = os.path.join(font_dir, f"{name}.otf")
         f = TTFont(src)
+        fix_dotless_i_acute(f)
+        fix_ccmp(f)
         opts = subset.Options()
         opts.layout_features = ["*"]
         opts.flavor = "woff"

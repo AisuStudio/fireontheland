@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Word Map · Prototype</title>
-<meta name="description" content="Prototype: collect words on a hand-painted map of Fort Simpson and write them yourself. Placeholders only.">
+<meta name="description" content="Prototype: collect words on a hand-painted map of Łı́ı́dlı̨ı̨ Kų́ę́ and write them yourself. Placeholders only.">
 <style>
-@font-face{font-family:"AS Dehcho";src:url("as-dehcho-bold.woff") format("woff");font-weight:700;font-display:block}
-@font-face{font-family:"AS Dehcho";src:url("as-dehcho-condensed.woff") format("woff");font-weight:400;font-display:block}
+@font-face{font-family:"AS Dehcho";src:url("as-dehcho-bold.woff?v=3") format("woff");font-weight:700;font-display:block}
+@font-face{font-family:"AS Dehcho";src:url("as-dehcho-condensed.woff?v=3") format("woff");font-weight:400;font-display:block}
 @font-face{font-family:"Public Sans";src:url("../fonts/PublicSans/PublicSans-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Public Sans";src:url("../fonts/PublicSans/PublicSans-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 :root{
@@ -156,10 +156,10 @@ table.cur input.dz{font-family:var(--hand);font-weight:700;font-size:17px}
 </style>
 </head>
 <body>
-<canvas id="map" aria-label="Hand-painted map of Fort Simpson with places to collect words"></canvas>
+<canvas id="map" aria-label="Hand-painted map of Łı́ı́dlı̨ı̨ Kų́ę́ with places to collect words"></canvas>
 
 <header id="cartouche" class="slip">
-  <h1>Word Map · Fort Simpson</h1>
+  <h1>Word Map · Łı́ı́dlı̨ı̨ Kų́ę́</h1>
   <p class="long">Walk the island where the rivers meet. At each place, listen, then write the word yourself. Your journal becomes your own dictionary.</p>
   <span class="tag">Prototype · placeholders only</span>
   <div id="tools">
@@ -242,7 +242,7 @@ const PLACES = [
   {id:5, name:"Spruce", x:2700, y:-2700, water:false,
    focus:"G", what:"Glottal stop",
    text:"A short catch in the throat, like the break in “uh-oh”. It is a letter of its own."},
-  {id:6, name:"Liard shore", x:4500, y:4300, water:true,
+  {id:6, name:"Far shore", x:4500, y:4300, water:true,
    focus:"ı́", what:"Dotless ı",
    text:"This prototype writes i without a dot (ı), as in the name Dene Zhatıé. The language team decides the spelling."}
 ];
@@ -437,10 +437,12 @@ function paintBake(){
 
 /* ---------- Beschriftung, Marker ---------- */
 const LABELS = [
-  {t:"Mackenzie River", x:-2550, y:-2800, a:30, size:300},
-  {t:"Mackenzie River", x:2830, y:-1200, a:21, size:300},
-  {t:"Liard River", x:3700, y:4700, a:73, size:260},
-  {t:"Fort Simpson", x:-60, y:-330, a:38, size:190, land:true}
+  // Indigene Namen. Dehcho: OSM name:xsl; Łı́ı́dlı̨ı̨ Kų́ę́: Schreibweise wie im Fire-on-the-Land-Blog.
+  // Liard: Dene-Name noch offen, deshalb Platzhalter. Schreibweisen prüft die Kuratorin.
+  {t:"Dehcho", x:-2550, y:-2800, a:30, size:320},
+  {t:"Dehcho", x:2830, y:-1200, a:21, size:320},
+  {t:"Dene name · to come", x:3700, y:4700, a:73, size:230, ph:true},
+  {t:"Łı́ı́dlı̨ı̨ Kų́ę́", x:-60, y:-330, a:38, size:190, land:true}
 ];
 function drawLabel(L){
   const [sx,sy] = toScreen(L.x,L.y);
@@ -448,11 +450,9 @@ function drawLabel(L){
   ctx.save(); ctx.translate(sx,sy); ctx.rotate(L.a*Math.PI/180);
   ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.font = `400 ${px}px "AS Dehcho", cursive`;
-  ctx.fillStyle = L.land ? "rgba(43,38,34,.82)" : "rgba(28,70,66,.85)";
+  ctx.fillStyle = L.ph ? "rgba(176,112,58,.95)" : L.land ? "rgba(43,38,34,.82)" : "rgba(28,70,66,.85)";
+  if(L.ph) ctx.font = `400 ${Math.max(10,px*.7)}px "Public Sans", sans-serif`;
   ctx.fillText(L.t, 0, 0);
-  ctx.font = `400 ${Math.max(9,px*.48)}px "Public Sans", sans-serif`;
-  ctx.fillStyle = "rgba(176,112,58,.95)";
-  ctx.fillText("Dene name · to come from the community", 0, px*.85);
   ctx.restore();
 }
 function blob(cx,cy,r,seed,fill){
@@ -747,7 +747,7 @@ function renderCurator(){
       <td><input type="text" class="dz" data-f="word" value="${esc(c.word)}" placeholder="Word ${p.id}" lang="den"></td>
       <td><small style="color:var(--muted)">none yet</small></td>
       <td><input type="text" data-f="speaker" value="${esc(c.speaker)}" placeholder="Name, with consent"></td>
-      <td><input type="text" data-f="dialect" value="${esc(c.dialect)}" placeholder="e.g. Fort Simpson"></td>
+      <td><input type="text" data-f="dialect" value="${esc(c.dialect)}" placeholder="e.g. Łı́ı́dlı̨ı̨ Kų́ę́"></td>
       <td><input type="text" data-f="notes" value="${esc(c.notes)}" placeholder=""></td>
       <td style="text-align:center"><input type="checkbox" data-f="approved" ${c.approved?"checked":""} aria-label="Approved"></td></tr>`; }).join("");
   t.querySelectorAll("input").forEach(inp=>inp.addEventListener(inp.type==="checkbox"?"change":"input", ()=>{
